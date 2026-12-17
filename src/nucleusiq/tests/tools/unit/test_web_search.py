@@ -10,6 +10,7 @@ from nucleusiq.tools.errors import ToolValidationError
 from nucleusiq.tools.web_search import (
     DuckDuckGoSearch,
     SearchHit,
+    SerpApiSearchBackend,
     WebSearchBackend,
     WebSearchBackendFactory,
     WebSearchProvider,
@@ -131,6 +132,7 @@ class TestFactoryAndConfig:
             ("brave", "BRAVE_API_KEY"),
             ("tavily", "TAVILY_API_KEY"),
             ("serper", "SERPER_API_KEY"),
+            ("serpapi", "SERPAPI_API_KEY"),
         ],
     )
     def test_paid_provider_requires_key(
@@ -351,6 +353,191 @@ class TestPaidHttpBackends:
         assert payload == {"ok": True}
         assert "q=hello+world" in captured["url"]
         assert captured["method"] == "GET"
+
+
+_SERPAPI_GOOGLE_RESPONSE: dict[str, Any] = {
+    "organic_results": [
+        {
+            "position": 1,
+            "title": "typing — Support for type hints",
+            "link": "https://docs.python.org/3/library/typing.html",
+            "snippet": "This module provides runtime support for type hints.",
+        },
+        {
+            "position": 2,
+            "title": "PEP 484 – Type Hints",
+            "link": "https://peps.python.org/pep-0484/",
+            "snippet": "This PEP introduces a standard syntax for type annotations.",
+        },
+        {
+            "position": 3,
+            "title": "Type hints cheat sheet - mypy documentation",
+            "link": "https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html",
+        },
+    ],
+}
+
+
+class TestSerpApiBackend:
+    def test_missing_key_points_to_signup(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
+        with pytest.raises(ToolValidationError) as excinfo:
+            WebSearchTool(provider="serpapi")
+        message = str(excinfo.value)
+        assert "api_key" in message
+        assert "SERPAPI_API_KEY" in message
+        assert "https://serpapi.com/nucleusiq" in message
+
+    def test_accepts_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("SERPAPI_API_KEY", "env-key")
+        tool = WebSearchTool(provider=WebSearchProvider.SERPAPI)
+        assert isinstance(tool.backend, SerpApiSearchBackend)
+        assert tool.backend.name == "serpapi"
+        assert tool.backend.api_key == "env-key"
+
+    @pytest.mark.asyncio
+    async def test_maps_organic_results(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        calls: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+        def _fake(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            calls.append((args, kwargs))
+            return _SERPAPI_GOOGLE_RESPONSE
+
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            _fake,
+        )
+        backend = SerpApiSearchBackend(api_key="k")
+        hits = await backend.search("python typing", max_results=5)
+
+        args, kwargs = calls[0]
+        assert args == ("GET", "https://serpapi.com/search.json")
+        params = kwargs["params"]
+        assert params["engine"] == "google"
+        assert params["q"] == "python typing"
+        assert params["num"] == 5
+        assert params["api_key"] == "k"
+        assert params["source"] == "nucleusiq"
+
+        assert hits == [
+            SearchHit(
+                title="typing — Support for type hints",
+                url="https://docs.python.org/3/library/typing.html",
+                snippet="This module provides runtime support for type hints.",
+            ),
+            SearchHit(
+                title="PEP 484 – Type Hints",
+                url="https://peps.python.org/pep-0484/",
+                snippet="This PEP introduces a standard syntax for type annotations.",
+            ),
+            SearchHit(
+                title="Type hints cheat sheet - mypy documentation",
+                url="https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html",
+                snippet="",
+            ),
+        ]
+
+    @pytest.mark.asyncio
+    async def test_truncates_to_max_results(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            lambda *a, **k: _SERPAPI_GOOGLE_RESPONSE,
+        )
+        hits = await SerpApiSearchBackend(api_key="k").search("x", max_results=2)
+        assert [h.url for h in hits] == [
+            "https://docs.python.org/3/library/typing.html",
+            "https://peps.python.org/pep-0484/",
+        ]
+
+    @pytest.mark.asyncio
+    async def test_tool_formats_results(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            lambda *a, **k: _SERPAPI_GOOGLE_RESPONSE,
+        )
+        tool = WebSearchTool(provider="serpapi", api_key="k")
+        result = await tool.execute(query="python typing")
+        assert "1. typing — Support for type hints" in result
+        assert "https://peps.python.org/pep-0484/" in result
+
+    @pytest.mark.asyncio
+    async def test_empty_results(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        payload = {"error": "Google hasn't returned any results for this query."}
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            lambda *a, **k: payload,
+        )
+        backend = SerpApiSearchBackend(api_key="k")
+        assert await backend.search("zzqxj", max_results=5) == []
+
+        result = await WebSearchTool(provider="serpapi", api_key="k").execute(
+            query="zzqxj"
+        )
+        assert "No web results" in result
+
+    @pytest.mark.asyncio
+    async def test_missing_organic_results(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            lambda *a, **k: {},
+        )
+        assert await SerpApiSearchBackend(api_key="k").search("x", max_results=5) == []
+
+    @pytest.mark.asyncio
+    async def test_error_field_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        payload = {"error": "Your account has run out of searches."}
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            lambda *a, **k: payload,
+        )
+        backend = SerpApiSearchBackend(api_key="k")
+        with pytest.raises(WebSearchHttpError, match="run out of searches"):
+            await backend.search("x", max_results=5)
+
+        result = await WebSearchTool(provider="serpapi", api_key="k").execute(query="x")
+        assert result.startswith("Error: web search failed")
+        assert "run out of searches" in result
+
+    @pytest.mark.asyncio
+    async def test_http_error_is_recoverable(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def _boom(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            raise WebSearchHttpError(
+                'HTTP 401: {"error": "Invalid API key."}',
+                status=401,
+            )
+
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            _boom,
+        )
+        result = await WebSearchTool(provider="serpapi", api_key="bad").execute(
+            query="x"
+        )
+        assert result.startswith("Error: web search failed")
+        assert "HTTP 401" in result
+        assert "Invalid API key" in result
+
+    @pytest.mark.asyncio
+    async def test_http_429_is_recoverable(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        def _boom(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            raise WebSearchHttpError("HTTP 429 rate-limited", status=429)
+
+        monkeypatch.setattr(
+            "nucleusiq.tools.web_search.backends.serpapi.request_json",
+            _boom,
+        )
+        result = await WebSearchTool(provider="serpapi", api_key="k").execute(query="x")
+        assert "rate-limited" in result.lower()
 
 
 class TestSearchSafety:
