@@ -9,7 +9,7 @@ build-backend = "hatchling.build"
 name = "nucleusiq-mcp"
 version = "0.1.2"
 description = "Model Context Protocol (MCP) tool adapter for the NucleusIQ AI agent framework. Connect any MCP server (stdio, Streamable HTTP, SSE) as a NucleusIQ BaseTool."
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.12,<4.0"
 license = { text = "MIT" }
 authors = [{ name = "Nucleusbox", email = "info@nucleusbox.com" }]
 keywords = ["AI", "agents", "mcp", "model-context-protocol", "tools", "nucleusiq"]
@@ -18,8 +18,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
@@ -120,14 +118,14 @@ exclude = [
 ]
 
 [tool.pyrefly]
-python-version = "3.10"
+python-version = "3.12"
 project-includes = ["nucleusiq_mcp/"]
 project-excludes = ["tests/", "examples/", "build/"]
 ignore-missing-imports = ["nucleusiq.*", "mcp.*"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
