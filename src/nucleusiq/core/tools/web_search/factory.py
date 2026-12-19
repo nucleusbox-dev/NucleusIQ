@@ -16,6 +16,7 @@ from nucleusiq.tools.web_search.backends._ddgs import (
 )
 from nucleusiq.tools.web_search.backends.brave import BraveSearchBackend
 from nucleusiq.tools.web_search.backends.google import GoogleSearchBackend
+from nucleusiq.tools.web_search.backends.serpapi import SerpApiSearchBackend
 from nucleusiq.tools.web_search.backends.serper import SerperSearchBackend
 from nucleusiq.tools.web_search.backends.tavily import TavilySearchBackend
 from nucleusiq.tools.web_search.protocol import WebSearchBackend
@@ -37,6 +38,7 @@ class WebSearchProvider(str, Enum):
     BRAVE = "brave"
     TAVILY = "tavily"
     SERPER = "serper"
+    SERPAPI = "serpapi"
 
 
 class WebSearchBackendFactory:
@@ -49,6 +51,7 @@ class WebSearchBackendFactory:
         WebSearchProvider.BRAVE.value: BraveSearchBackend,
         WebSearchProvider.TAVILY.value: TavilySearchBackend,
         WebSearchProvider.SERPER.value: SerperSearchBackend,
+        WebSearchProvider.SERPAPI.value: SerpApiSearchBackend,
     }
 
     @classmethod

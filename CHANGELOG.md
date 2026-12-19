@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — core `nucleusiq`
+
+- **`WebSearchTool(provider="serpapi")`** — SerpApi adapter (`SerpApiSearchBackend`) returning Google organic results. Needs only an API key (`api_key=` or `SERPAPI_API_KEY`), no Programmable Search Engine id. API key: https://serpapi.com/nucleusiq. Stdlib HTTP like the other paid adapters; no new dependency.
+
 ## [0.7.14] — 2026-09-19
 
 > Hardens Autonomous mode so runs terminate for a named reason, do not loop on compaction/recall, enforce `response_format`, and give the Critic the same evidence the generator saw. Ships first-class `WebSearchTool` in core. Two provider patches for bugs that only those SDKs hit.

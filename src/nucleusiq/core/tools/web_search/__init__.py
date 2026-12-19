@@ -12,6 +12,7 @@ Paid / official engines require their own configuration::
     WebSearchTool(provider="brave", api_key="...")
     WebSearchTool(provider="tavily", api_key="...")
     WebSearchTool(provider="serper", api_key="...")
+    WebSearchTool(provider="serpapi", api_key="...")
     WebSearchTool(provider="bing")  # free Bing index via ddgs; no official API
 """
 
@@ -20,6 +21,7 @@ from nucleusiq.tools.web_search.backends import (
     BraveSearchBackend,
     DuckDuckGoSearch,
     GoogleSearchBackend,
+    SerpApiSearchBackend,
     SerperSearchBackend,
     TavilySearchBackend,
 )
@@ -37,6 +39,7 @@ __all__ = [
     "DuckDuckGoSearch",
     "GoogleSearchBackend",
     "SearchHit",
+    "SerpApiSearchBackend",
     "SerperSearchBackend",
     "TavilySearchBackend",
     "WebSearchBackend",
