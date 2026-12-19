@@ -226,7 +226,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -632,7 +632,7 @@ wheels = [
 
 [[package]]
 name = "nucleusiq"
-version = "0.7.14"
+version = "0.7.15"
 source = { editable = "../../../nucleusiq" }
 dependencies = [
     { name = "ddgs" },
@@ -653,7 +653,7 @@ requires-dist = [
     { name = "requests", marker = "extra == 'http'", specifier = ">=2.33.0,<3.0" },
     { name = "scikit-learn", marker = "extra == 'clustering'", specifier = ">=1.0" },
     { name = "typing-extensions", marker = "python_full_version < '3.11'", specifier = ">=4.0" },
-    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.7.0" },
+    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.8.0" },
 ]
 provides-extras = ["openai", "mcp", "clustering", "http"]
 
@@ -683,9 +683,10 @@ test = [
 
 [[package]]
 name = "nucleusiq-openai-compatible"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "httpx" },
     { name = "nucleusiq" },
     { name = "openai" },
@@ -694,6 +695,7 @@ dependencies = [
 
 [package.optional-dependencies]
 tokenizer = [
+    { name = "filelock", version = "4.7.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "tokenizers" },
 ]
 
@@ -717,6 +719,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2026.10.18" },
+    { name = "filelock", marker = "python_full_version >= '3.11' and extra == 'tokenizer'", specifier = ">=4.3.0" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "nucleusiq", editable = "../../../nucleusiq" },
     { name = "openai", specifier = ">=1.0,<3.0" },

@@ -982,7 +982,7 @@ wheels = [
 
 [[package]]
 name = "nucleusiq"
-version = "0.7.14"
+version = "0.7.15"
 source = { editable = "." }
 dependencies = [
     { name = "ddgs" },
@@ -1045,7 +1045,7 @@ requires-dist = [
     { name = "requests", marker = "extra == 'http'", specifier = ">=2.33.0,<3.0" },
     { name = "scikit-learn", marker = "extra == 'clustering'", specifier = ">=1.0" },
     { name = "typing-extensions", marker = "python_full_version < '3.11'", specifier = ">=4.0" },
-    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.7.0" },
+    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.8.0" },
 ]
 provides-extras = ["openai", "mcp", "clustering", "http"]
 
@@ -1075,9 +1075,10 @@ test = [
 
 [[package]]
 name = "nucleusiq-mcp"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "../providers/tools/mcp" }
 dependencies = [
+    { name = "certifi" },
     { name = "httpx" },
     { name = "mcp" },
     { name = "nucleusiq" },
@@ -1086,11 +1087,13 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2026.10.18" },
     { name = "httpx", specifier = ">=0.27,<1" },
-    { name = "mcp", specifier = ">=1.28.1,<2" },
-    { name = "mcp", extras = ["cli"], marker = "extra == 'oauth'", specifier = ">=1.28.1,<2" },
+    { name = "mcp", specifier = ">=1.30.0,<2" },
+    { name = "mcp", extras = ["cli"], marker = "extra == 'oauth'", specifier = ">=1.30.0,<2" },
     { name = "nucleusiq", editable = "." },
     { name = "pydantic", specifier = ">=2.11.0,<3.0" },
+    { name = "pyjwt", marker = "extra == 'oauth'", specifier = ">=2.15.0" },
 ]
 provides-extras = ["oauth"]
 
@@ -1126,7 +1129,7 @@ test = [
 
 [[package]]
 name = "nucleusiq-openai"
-version = "0.7.1"
+version = "0.7.2"
 source = { editable = "../providers/llms/openai" }
 dependencies = [
     { name = "httpx" },
@@ -1134,6 +1137,7 @@ dependencies = [
     { name = "openai" },
     { name = "pydantic" },
     { name = "tiktoken" },
+    { name = "urllib3" },
 ]
 
 [package.metadata]
@@ -1143,6 +1147,7 @@ requires-dist = [
     { name = "openai", specifier = ">=1.0,<4.0" },
     { name = "pydantic", specifier = ">=2.11.0,<3.0" },
     { name = "tiktoken", specifier = ">=0.5" },
+    { name = "urllib3", specifier = ">=2.8.0" },
 ]
 
 [package.metadata.requires-dev]

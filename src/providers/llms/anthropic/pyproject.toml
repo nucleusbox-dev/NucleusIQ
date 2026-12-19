@@ -1,10 +1,13 @@
 [build-system]
-requires = ["hatchling"]
+# Pinned < 1.28: newer hatchling emits core-metadata 2.5, which the pkginfo
+# bundled in twine / the PyPI publish path does not yet accept. 1.27.x emits
+# the widely-supported Metadata-Version 2.4.
+requires = ["hatchling<1.28"]
 build-backend = "hatchling.build"
 
 [project]
 name = "nucleusiq-anthropic"
-version = "0.2.2"
+version = "0.2.3"
 description = "Anthropic Claude provider for the NucleusIQ AI agent framework (Messages API, native tools, prompt caching, extended thinking, streaming)."
 requires-python = ">=3.10,<4.0"
 license = { text = "MIT" }
