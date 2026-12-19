@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > - `nucleusiq-openai` **0.7.2** — `openai<4.0`; `urllib3>=2.8.0` security floor
 > - `nucleusiq-anthropic` **0.2.3** — `anthropic<2`
 > - `nucleusiq-gemini` **0.3.2** — `urllib3>=2.8.0`, `pyasn1>=0.6.5` security floors
-> - `nucleusiq-openai-compatible` **0.1.1** — `certifi>=2026.10.18`; `[tokenizer]` `filelock>=4.3.0` (py≥3.11)
+> - `nucleusiq-openai-compatible` **0.1.1** — `certifi>=2026.10.18`; `[tokenizer]` `filelock>=4.3.0`; **now requires Python ≥3.11**
 > - `nucleusiq-mcp` **0.1.2** — `mcp>=1.30.0`, `certifi>=2026.10.18`; `[oauth]` `pyjwt>=2.15.0`
 >
 > Unchanged: `nucleusiq-groq` 0.1.1, `nucleusiq-ollama` 0.2.2 (no shipped change; lockfile-only sibling refresh).
@@ -46,7 +46,7 @@ Clears the full Dependabot alert backlog (6 distinct packages across every affec
    - `pyjwt>=2.15.0` — `nucleusiq-mcp[oauth]` (GHSA-ffc3-869f-jxw9 — **critical**)
 2. **Lockfiles regenerated** to the patched versions: pyjwt 2.15.1, urllib3 2.8.1, mcp 1.30.0, pyasn1 0.6.5, certifi 2026.11.20, filelock 4.7.0 (plus certifi 2026.10.18 across core/groq/ollama/anthropic/openai/gemini from earlier in this line).
 
-> **Known limitation:** on Python 3.10, `filelock` stays at 4.1.0 — filelock 4.3.0+ dropped 3.10, so the floor is guarded by a `python_version>='3.11'` marker. The 3.11+ resolution is fully patched.
+> **Python 3.10 dropped for `nucleusiq-openai-compatible`.** The `[tokenizer]` extra pulls `filelock` transitively (via `tokenizers`→`huggingface-hub`), and the bulk of filelock's advisories are only patched in `filelock 4.3.0+`, which dropped Python 3.10. Rather than ship a knowingly-vulnerable 3.10 resolution, this package now requires **Python ≥3.11** and floors `filelock>=4.3.0` unconditionally. Python 3.10 reached end-of-life in October 2026. All other packages keep `>=3.10`.
 
 ### Changed — providers
 
