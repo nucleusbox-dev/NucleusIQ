@@ -680,7 +680,7 @@ wheels = [
 
 [[package]]
 name = "nucleusiq"
-version = "0.7.14"
+version = "0.7.15"
 source = { editable = "../../../nucleusiq" }
 dependencies = [
     { name = "ddgs" },
@@ -701,7 +701,7 @@ requires-dist = [
     { name = "requests", marker = "extra == 'http'", specifier = ">=2.33.0,<3.0" },
     { name = "scikit-learn", marker = "extra == 'clustering'", specifier = ">=1.0" },
     { name = "typing-extensions", marker = "python_full_version < '3.11'", specifier = ">=4.0" },
-    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.7.0" },
+    { name = "urllib3", marker = "extra == 'http'", specifier = ">=2.8.0" },
 ]
 provides-extras = ["openai", "mcp", "clustering", "http"]
 
@@ -731,12 +731,14 @@ test = [
 
 [[package]]
 name = "nucleusiq-gemini"
-version = "0.3.1"
+version = "0.3.2"
 source = { editable = "." }
 dependencies = [
     { name = "google-genai" },
     { name = "nucleusiq" },
+    { name = "pyasn1" },
     { name = "pydantic" },
+    { name = "urllib3" },
 ]
 
 [package.dev-dependencies]
@@ -759,7 +761,9 @@ test = [
 requires-dist = [
     { name = "google-genai", specifier = ">=1.0.0" },
     { name = "nucleusiq", editable = "../../../nucleusiq" },
+    { name = "pyasn1", specifier = ">=0.6.5" },
     { name = "pydantic", specifier = ">=2.11.0,<3.0" },
+    { name = "urllib3", specifier = ">=2.8.0" },
 ]
 
 [package.metadata.requires-dev]

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nucleusiq-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "Model Context Protocol (MCP) tool adapter for the NucleusIQ AI agent framework. Connect any MCP server (stdio, Streamable HTTP, SSE) as a NucleusIQ BaseTool."
 requires-python = ">=3.10,<4.0"
 license = { text = "MIT" }
@@ -33,21 +33,28 @@ dependencies = [
     # Official MCP Python SDK.  Stable transports + OAuth provider surface;
     # <2 to allow patch upgrades but require an explicit bump on a 2.x major.
     #
-    # The 1.28.1 floor is a security floor, not a feature one.  1.27.x shipped
-    # three advisories against the server transports we hand to the SDK: HTTP
+    # The floor is a security floor, not a feature one.  1.27.x shipped three
+    # advisories against the server transports we hand to the SDK: HTTP
     # transports served session requests without verifying the authenticated
     # principal, experimental task handlers let any client read and cancel
     # another client's tasks (both fixed in 1.27.2), and the WebSocket
-    # transport had no Host/Origin validation (fixed in 1.28.1).  A `>=1.27`
-    # floor still *permits* resolving to a vulnerable release, which is what a
-    # constrained environment or a stale lockfile will actually do.
-    "mcp>=1.28.1,<2",
+    # transport had no Host/Origin validation (fixed in 1.28.1).  1.30.0 adds
+    # further fixes (GHSA-qx49-fqc8-xw99 and the 1.8.0+ transport advisories
+    # GHSA-5h93-6whr-6q8j / GHSA-w4fh-qvv9-3v23 / GHSA-rwrf-2pqf-9j8j /
+    # GHSA-84m7-p3x7-pcfv).  A lower floor still *permits* resolving to a
+    # vulnerable release, which is what a constrained environment or a stale
+    # lockfile will actually do.
+    "mcp>=1.30.0,<2",
     # httpx is used implicitly through the SDK's HTTP transports and
     # auth Auth instances we hand to it.  We don't import it directly,
     # but we depend on it so users get a known-good version when the
     # SDK doesn't pin a strict floor.  Drop this once the SDK pins it
     # tightly enough.
     "httpx>=0.27,<1",
+    # Security floor, not a feature floor. certifi arrives transitively via
+    # httpx; certifi < 2026.10.18 ships a root CA removed for trust reasons
+    # (GHSA-6q48-6c7w-9gw2, critical).
+    "certifi>=2026.10.18",
     # Declared because `config.py` and `models.py` are pydantic models
     # imported at module scope. It arrives via nucleusiq and the MCP SDK
     # today, but that is their dependency to change, not ours.
@@ -62,7 +69,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-oauth = ["mcp[cli]>=1.28.1,<2"]
+oauth = [
+    "mcp[cli]>=1.30.0,<2",
+    # Security floor, not a feature floor. The OAuth client path pulls PyJWT
+    # transitively; PyJWT <= 2.13.0 is affected by GHSA-ffc3-869f-jxw9
+    # (critical) and the 2.14.0 advisory set. 2.15.0 is the first fully
+    # patched line.
+    "pyjwt>=2.15.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/nucleusbox/NucleusIQ"

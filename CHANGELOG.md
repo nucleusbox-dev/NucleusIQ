@@ -9,19 +9,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.15] — 2026-12-19
+
+> Adds the **SerpApi** web-search backend to core and ships a coordinated
+> **security release**: every vulnerable dependency flagged by Dependabot is
+> now both pinned in the lockfiles *and* given an explicit runtime security
+> floor in `pyproject.toml`, so a fresh `pip install` resolves to patched
+> versions instead of only the dev lockfile being safe. Also widens the
+> OpenAI/Anthropic SDK ranges and restores green CI.
+>
+> **Coordinated package versions:**
+>
+> - `nucleusiq` **0.7.15** — SerpApi backend; `[http]` extra `urllib3>=2.8.0`
+> - `nucleusiq-openai` **0.7.2** — `openai<4.0`; `urllib3>=2.8.0` security floor
+> - `nucleusiq-anthropic` **0.2.3** — `anthropic<2`
+> - `nucleusiq-gemini` **0.3.2** — `urllib3>=2.8.0`, `pyasn1>=0.6.5` security floors
+> - `nucleusiq-openai-compatible` **0.1.1** — `certifi>=2026.10.18`; `[tokenizer]` `filelock>=4.3.0` (py≥3.11)
+> - `nucleusiq-mcp` **0.1.2** — `mcp>=1.30.0`, `certifi>=2026.10.18`; `[oauth]` `pyjwt>=2.15.0`
+>
+> Unchanged: `nucleusiq-groq` 0.1.1, `nucleusiq-ollama` 0.2.2 (no shipped change; lockfile-only sibling refresh).
+
 ### Added — core `nucleusiq`
 
-- **`WebSearchTool(provider="serpapi")`** — SerpApi adapter (`SerpApiSearchBackend`) returning Google organic results. Needs only an API key (`api_key=` or `SERPAPI_API_KEY`), no Programmable Search Engine id. API key: https://serpapi.com/nucleusiq. Stdlib HTTP like the other paid adapters; no new dependency.
+- **`WebSearchTool(provider="serpapi")`** — SerpApi adapter (`SerpApiSearchBackend`) returning Google organic results. Needs only an API key (`api_key=` or `SERPAPI_API_KEY`), no Programmable Search Engine id. API key: https://serpapi.com/nucleusiq. Stdlib HTTP like the other paid adapters; no new dependency. Registered in `WebSearchProvider` and the factory, exported from `web_search` and `backends`.
 
-### Security — dependency patches
+### Security — vulnerability fixes
 
-- Regenerated lockfiles to pull patched versions of vulnerable transitive dependencies flagged by Dependabot, consolidated into one change so the security backlog clears in a single release:
-  - **pyjwt** → 2.15.1 (critical/high), **urllib3** → 2.8.1 (high), **mcp** → 1.30.0 (high) in `src/nucleusiq`.
-  - **urllib3** → 2.8.1, **pyasn1** → 0.6.5 (high) in `src/providers/llms/gemini`.
-  - **urllib3** → 2.8.1 in `src/providers/llms/openai`.
-  - **certifi** → 2026.11.20 (critical), **filelock** → 4.7.0 (py≥3.11) in `src/providers/inference/openai_compatible`.
-  - **certifi** → 2026.11.20 (critical), **mcp** → 1.30.0 in `src/providers/tools/mcp`.
-  - Note: on Python 3.10 `filelock` stays at 4.1.0 because 4.3.0+ dropped 3.10; the 3.11+ resolution is patched.
+Clears the full Dependabot alert backlog (6 distinct packages across every affected manifest). Fixed **in two layers** so real end-users are protected, not just the repo's dev lockfile:
+
+1. **Runtime security floors** added to `pyproject.toml` (a plain lockfile pin does not ship in the wheel, so `pip install` users would otherwise still resolve a vulnerable transitive version):
+   - `urllib3>=2.8.0` — `nucleusiq[http]`, `nucleusiq-openai`, `nucleusiq-gemini` (GHSA-vxq7-64xx-v4gw, GHSA-8988-9cw3-xx77, GHSA-gh4c-6fx4-qh6g — high)
+   - `pyasn1>=0.6.5` — `nucleusiq-gemini` (GHSA-2qm8-x737-gmw5 et al. — high)
+   - `certifi>=2026.10.18` — `nucleusiq-openai-compatible`, `nucleusiq-mcp` (GHSA-6q48-6c7w-9gw2 — **critical**, compromised root CA)
+   - `filelock>=4.3.0; python_version>='3.11'` — `nucleusiq-openai-compatible[tokenizer]` (GHSA-v4x8-3wr5-3wq8 — high)
+   - `mcp>=1.30.0` — `nucleusiq-mcp` (GHSA-qx49-fqc8-xw99 and the transport advisories — high)
+   - `pyjwt>=2.15.0` — `nucleusiq-mcp[oauth]` (GHSA-ffc3-869f-jxw9 — **critical**)
+2. **Lockfiles regenerated** to the patched versions: pyjwt 2.15.1, urllib3 2.8.1, mcp 1.30.0, pyasn1 0.6.5, certifi 2026.11.20, filelock 4.7.0 (plus certifi 2026.10.18 across core/groq/ollama/anthropic/openai/gemini from earlier in this line).
+
+> **Known limitation:** on Python 3.10, `filelock` stays at 4.1.0 — filelock 4.3.0+ dropped 3.10, so the floor is guarded by a `python_version>='3.11'` marker. The 3.11+ resolution is fully patched.
+
+### Changed — providers
+
+- **`nucleusiq-openai`** — widened the `openai` SDK constraint `>=1.0,<3.0` → `>=1.0,<4.0`.
+- **`nucleusiq-anthropic`** — widened the `anthropic` SDK constraint `>=0.40,<1` → `>=0.40,<2`.
 
 ### Fixed — CI
 

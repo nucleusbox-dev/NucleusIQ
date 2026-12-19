@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nucleusiq"
-version = "0.7.14"
+version = "0.7.15"
 description = "NucleusIQ – open-source framework for building autonomous AI agents with advanced prompt engineering, flexible execution modes, and modular architecture."
 readme = "README.md"
 requires-python = ">=3.10,<4.0"
@@ -51,7 +51,11 @@ clustering = ["scikit-learn>=1.0"]
 # Use if you depended on ``requests`` transitively from older nucleusiq installs.
 http = [
     "requests>=2.33.0,<3.0",
-    "urllib3>=2.7.0",
+    # Security floor, not a feature floor. urllib3 < 2.8.0 is affected by
+    # GHSA-vxq7-64xx-v4gw / GHSA-8988-9cw3-xx77 / GHSA-gh4c-6fx4-qh6g. A lower
+    # floor still *permits* resolving to a vulnerable release in a constrained
+    # environment or a stale lockfile.
+    "urllib3>=2.8.0",
 ]
 
 [project.urls]
