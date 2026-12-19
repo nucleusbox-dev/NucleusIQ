@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > **security release**: every vulnerable dependency flagged by Dependabot is
 > now both pinned in the lockfiles *and* given an explicit runtime security
 > floor in `pyproject.toml`, so a fresh `pip install` resolves to patched
-> versions instead of only the dev lockfile being safe. Also widens the
-> OpenAI/Anthropic SDK ranges and restores green CI.
+> versions instead of only the dev lockfile being safe. Also raises the
+> **minimum Python to 3.12** (end-of-life policy), widens the OpenAI/Anthropic
+> SDK ranges, and restores green CI.
 >
 > **Coordinated package versions:**
 >
@@ -24,10 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > - `nucleusiq-openai` **0.7.2** — `openai<4.0`; `urllib3>=2.8.0` security floor
 > - `nucleusiq-anthropic` **0.2.3** — `anthropic<2`
 > - `nucleusiq-gemini` **0.3.2** — `urllib3>=2.8.0`, `pyasn1>=0.6.5` security floors
-> - `nucleusiq-openai-compatible` **0.1.1** — `certifi>=2026.10.18`; `[tokenizer]` `filelock>=4.3.0`; **now requires Python ≥3.11**
+> - `nucleusiq-groq` **0.1.2** — Python ≥3.12 floor
+> - `nucleusiq-ollama` **0.2.3** — Python ≥3.12 floor
+> - `nucleusiq-openai-compatible` **0.1.1** — `certifi>=2026.10.18`; `[tokenizer]` `filelock>=4.3.0`
 > - `nucleusiq-mcp` **0.1.2** — `mcp>=1.30.0`, `certifi>=2026.10.18`; `[oauth]` `pyjwt>=2.15.0`
 >
-> Unchanged: `nucleusiq-groq` 0.1.1, `nucleusiq-ollama` 0.2.2 (no shipped change; lockfile-only sibling refresh).
+> **Every package now requires Python ≥3.12.**
 
 ### Added — core `nucleusiq`
 
@@ -41,12 +44,14 @@ Clears the full Dependabot alert backlog (6 distinct packages across every affec
    - `urllib3>=2.8.0` — `nucleusiq[http]`, `nucleusiq-openai`, `nucleusiq-gemini` (GHSA-vxq7-64xx-v4gw, GHSA-8988-9cw3-xx77, GHSA-gh4c-6fx4-qh6g — high)
    - `pyasn1>=0.6.5` — `nucleusiq-gemini` (GHSA-2qm8-x737-gmw5 et al. — high)
    - `certifi>=2026.10.18` — `nucleusiq-openai-compatible`, `nucleusiq-mcp` (GHSA-6q48-6c7w-9gw2 — **critical**, compromised root CA)
-   - `filelock>=4.3.0; python_version>='3.11'` — `nucleusiq-openai-compatible[tokenizer]` (GHSA-v4x8-3wr5-3wq8 — high)
+   - `filelock>=4.3.0` — `nucleusiq-openai-compatible[tokenizer]` (GHSA-v4x8-3wr5-3wq8 — high)
    - `mcp>=1.30.0` — `nucleusiq-mcp` (GHSA-qx49-fqc8-xw99 and the transport advisories — high)
    - `pyjwt>=2.15.0` — `nucleusiq-mcp[oauth]` (GHSA-ffc3-869f-jxw9 — **critical**)
 2. **Lockfiles regenerated** to the patched versions: pyjwt 2.15.1, urllib3 2.8.1, mcp 1.30.0, pyasn1 0.6.5, certifi 2026.11.20, filelock 4.7.0 (plus certifi 2026.10.18 across core/groq/ollama/anthropic/openai/gemini from earlier in this line).
 
-> **Python 3.10 dropped for `nucleusiq-openai-compatible`.** The `[tokenizer]` extra pulls `filelock` transitively (via `tokenizers`→`huggingface-hub`), and the bulk of filelock's advisories are only patched in `filelock 4.3.0+`, which dropped Python 3.10. Rather than ship a knowingly-vulnerable 3.10 resolution, this package now requires **Python ≥3.11** and floors `filelock>=4.3.0` unconditionally. Python 3.10 reached end-of-life in October 2026. All other packages keep `>=3.10`.
+### Changed — Python support
+
+- **Minimum Python raised to 3.12** across every package (`requires-python = ">=3.12,<4.0"`). Python 3.10 reached end-of-life in October 2026 and 3.11 is close behind, so the framework now targets 3.12 and 3.13 only. This also removes the last security blocker: filelock's advisories are only fully patched in `4.3.0+`, which dropped Python 3.10 — so the `nucleusiq-openai-compatible[tokenizer]` floor is now unconditional `filelock>=4.3.0`, leaving no vulnerable 3.10/3.11 resolution in any lockfile. CI test matrices, wheel classifiers, and the `ruff`/`pyrefly` targets were all moved to 3.12.
 
 ### Changed — providers
 

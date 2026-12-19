@@ -1,13 +1,16 @@
 [build-system]
-requires = ["hatchling"]
+# Pinned < 1.28: newer hatchling emits core-metadata 2.5, which the pkginfo
+# bundled in twine / the PyPI publish path does not yet accept. 1.27.x emits
+# the widely-supported Metadata-Version 2.4.
+requires = ["hatchling<1.28"]
 build-backend = "hatchling.build"
 
 [project]
 name = "nucleusiq-groq"
-version = "0.1.1"
+version = "0.1.2"
 description = "Groq inference provider for the NucleusIQ AI agent framework (official groq Python SDK)."
 readme = "README.md"
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.12,<4.0"
 license = { text = "MIT" }
 authors = [{ name = "Nucleusbox", email = "info@nucleusbox.com" }]
 keywords = ["AI", "agents", "groq", "llama", "nucleusiq", "openai-compatible"]
@@ -16,8 +19,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
@@ -72,14 +73,14 @@ exclude = [
 ]
 
 [tool.pyrefly]
-python-version = "3.10"
+python-version = "3.12"
 project-includes = ["nucleusiq_groq/"]
 project-excludes = ["tests/", "examples/", "build/"]
 ignore-missing-imports = ["nucleusiq.*", "groq.*", "httpx.*"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]

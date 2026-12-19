@@ -10,7 +10,7 @@ name = "nucleusiq-openai-compatible"
 version = "0.1.1"
 description = "Generic OpenAI-compatible inference provider for the NucleusIQ AI agent framework (vLLM, SGLang, TGI, llama.cpp, LM Studio, NIM, and OpenAI-compatible clouds)."
 readme = "README.md"
-requires-python = ">=3.11,<4.0"
+requires-python = ">=3.12,<4.0"
 license = { text = "MIT" }
 authors = [{ name = "Nucleusbox", email = "info@nucleusbox.com" }]
 keywords = [
@@ -28,7 +28,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
@@ -56,9 +55,8 @@ tokenizer = [
     "tokenizers>=0.15,<1.0",
     # Security floor, not a feature floor. filelock arrives transitively via
     # tokenizers -> huggingface-hub. Many advisories (incl. GHSA-v4x8-3wr5-3wq8)
-    # are only patched in filelock 4.3.0+, which dropped Python 3.10 — which is
-    # why this package now requires Python >=3.11. Unconditional floor so every
-    # supported interpreter takes the fully-patched line.
+    # are only patched in filelock 4.3.0+, which dropped Python 3.10. The whole
+    # framework now requires Python >=3.12, so the floor is unconditional.
     "filelock>=4.3.0",
 ]
 
@@ -112,7 +110,7 @@ exclude = [
 ]
 
 [tool.pyrefly]
-python-version = "3.11"
+python-version = "3.12"
 project-includes = ["nucleusiq_openai_compatible/"]
 project-excludes = ["tests/", "examples/", "build/"]
 ignore-missing-imports = [
@@ -124,7 +122,7 @@ ignore-missing-imports = [
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]

@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "nucleusiq-chroma"
 version = "0.1.0"
 description = "ChromaDB vector database provider for the NucleusIQ AI agent framework."
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.12,<4.0"
 license = { text = "MIT" }
 authors = [{ name = "Nucleusbox", email = "info@nucleusbox.com" }]
 keywords = ["AI", "agents", "chroma", "chromadb", "vector-db", "nucleusiq"]
@@ -15,8 +15,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Operating System :: OS Independent",
