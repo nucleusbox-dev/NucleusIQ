@@ -140,7 +140,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ../../../nucleusiq
           pip install -e "."
-          pip install pytest pytest-asyncio pytest-cov pytest-mock python-dotenv
+          pip install pytest pytest-asyncio pytest-cov pytest-mock python-dotenv httpx
 
       - name: Run unit tests with coverage
         run: |
@@ -553,7 +553,13 @@ jobs:
           python-version: "3.12"
 
       - name: Install pyrefly
-        run: pip install pyrefly
+        # Pinned on purpose, same reasoning as ruff above. An unpinned
+        # `pip install pyrefly` makes this job's verdict depend on release
+        # timing: pyrefly 1.5+ added stricter checks (e.g. "Expected a type
+        # form" on methods that shadow a builtin like `list`) that fail code
+        # nobody touched. 1.4.0 is the last version this tree was green on.
+        # Bump this deliberately together with any required code fixes.
+        run: pip install pyrefly==1.4.0
 
       - name: Install all packages (strict editable for import resolution)
         run: |

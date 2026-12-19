@@ -43,6 +43,10 @@ test = [
     "pytest-asyncio>=0.23,<2.0",
     "python-dotenv>=1.0",
     "pydantic>=2.11.0,<3.0",
+    # test_retry.py builds httpx.Response/Request objects to exercise the
+    # SDK error -> framework error mapping. google-genai no longer pulls
+    # httpx transitively, so declare it as a test dependency.
+    "httpx>=0.27",
 ]
 dev = [{ include-group = "test" }]
 

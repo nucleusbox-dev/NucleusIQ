@@ -13,6 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`WebSearchTool(provider="serpapi")`** — SerpApi adapter (`SerpApiSearchBackend`) returning Google organic results. Needs only an API key (`api_key=` or `SERPAPI_API_KEY`), no Programmable Search Engine id. API key: https://serpapi.com/nucleusiq. Stdlib HTTP like the other paid adapters; no new dependency.
 
+### Security — dependency patches
+
+- Regenerated lockfiles to pull patched versions of vulnerable transitive dependencies flagged by Dependabot, consolidated into one change so the security backlog clears in a single release:
+  - **pyjwt** → 2.15.1 (critical/high), **urllib3** → 2.8.1 (high), **mcp** → 1.30.0 (high) in `src/nucleusiq`.
+  - **urllib3** → 2.8.1, **pyasn1** → 0.6.5 (high) in `src/providers/llms/gemini`.
+  - **urllib3** → 2.8.1 in `src/providers/llms/openai`.
+  - **certifi** → 2026.11.20 (critical), **filelock** → 4.7.0 (py≥3.11) in `src/providers/inference/openai_compatible`.
+  - **certifi** → 2026.11.20 (critical), **mcp** → 1.30.0 in `src/providers/tools/mcp`.
+  - Note: on Python 3.10 `filelock` stays at 4.1.0 because 4.3.0+ dropped 3.10; the 3.11+ resolution is patched.
+
+### Fixed — CI
+
+- **Pinned `pyrefly==1.4.0`** in the type-check job. An unpinned `pip install pyrefly` had drifted to a stricter release that failed on untouched code (e.g. "Expected a type form" where a method named `list` shadows the builtin), same reasoning the lint job already pins `ruff`.
+- **Gemini test deps** — declared `httpx` in the `nucleusiq-gemini` `test` group and the Gemini CI job; `tests/unit/test_retry.py` imports it directly and `google-genai` no longer provides it transitively.
+
 ## [0.7.14] — 2026-09-19
 
 > Hardens Autonomous mode so runs terminate for a named reason, do not loop on compaction/recall, enforce `response_format`, and give the Critic the same evidence the generator saw. Ships first-class `WebSearchTool` in core. Two provider patches for bugs that only those SDKs hit.
